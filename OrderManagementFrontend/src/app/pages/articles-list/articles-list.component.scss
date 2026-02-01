@@ -3,3 +3,9 @@ h1{margin:0 0 1rem}
 ul{padding:0}
 li{list-style:none;margin:.5rem 0}
 .error{color:#c00}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}

@@ -2,6 +2,11 @@
 <div *ngIf="loading">{{ "articles.list.loading" | translate }}</div>
 <div *ngIf="error" class="error">{{ error }}</div>
 
+<div class="actions">
+  <button mat-stroked-button color="primary" (click)="openEdit()"
+          *ngIf="canCreate() && !loading">{{ 'articles.list.createArticle' | translate }}</button>
+</div>
+
 <table mat-table [dataSource]="articles" class="mat-elevation-z8">
     <ng-container matColumnDef="id">
         <th mat-header-cell *matHeaderCellDef>{{ "articles.list.id" | translate }}</th>

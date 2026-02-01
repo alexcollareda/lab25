@@ -6,7 +6,7 @@ import { ArticleDTO } from '../../generated/ordermanagement/model/models';
 import {TranslatePipe} from "@ngx-translate/core";
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { EditArticleDialogComponent } from './edit-article-dialog/edit-article-dialog.component';
+import { UpsertArticleDialogComponent} from '../upsert-article-dialog/upsert-article-dialog.component';
 import {AuthService} from "../../auth.service";
 
 @Component({
@@ -46,9 +46,9 @@ export class ArticleDetailsComponent {
 
   openEdit() {
     if (!this.article || this.articleIdNum === undefined) return;
-    const ref = this.dialog.open(EditArticleDialogComponent, {
+    const ref = this.dialog.open(UpsertArticleDialogComponent, {
       width: '520px',
-      data: { id: this.articleIdNum, article: this.article }
+      data: { id: this.articleIdNum, article: this.article, mode: 'edit' }
     });
     ref.afterClosed().subscribe(result => {
       if (result && result.updated) {
