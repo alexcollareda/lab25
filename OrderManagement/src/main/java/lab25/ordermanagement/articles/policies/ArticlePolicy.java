@@ -16,4 +16,9 @@ public class ArticlePolicy extends BasePolicy<ArticleEntity> {
         if (token == null) { return false; }
         return token.isAdmin();
     }
+
+    public boolean canCreate(UserToken token, ArticleEntity entity) {
+        if (token == null) { return false; }
+        return token.isAdmin();
+    }
 }

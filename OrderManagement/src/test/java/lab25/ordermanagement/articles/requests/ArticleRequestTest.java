@@ -1,5 +1,6 @@
 package lab25.ordermanagement.articles.requests;
 
+import lab25.ordermanagement.articles.dto.ArticleDTO;
 import lab25.ordermanagement.articles.enums.ArticleType;
 import lab25.ordermanagement.articles.models.ArticleEntity;
 import lab25.ordermanagement.articles.repositories.ArticleRepository;
@@ -12,15 +13,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.testcontainers.shaded.com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.junit.Assert.assertEquals;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @AutoConfigureMockMvc
 @IntegrationTest
@@ -136,5 +138,42 @@ public class ArticleRequestTest extends BaseTest {
             assertEquals("99999", article.getArticleNumber());
             assertEquals("new description", article.getDescription());
         });
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void createArticle_createsArticle() throws Exception {
+
+        String requestBody = """
+        {
+            "name": "Article 1",
+            "type": "DIGITAL_PRODUCT",
+            "articleNumber": "99999",
+            "description": "new description"
+        }
+        """;
+
+        MvcResult result = mockMvc.perform(post("/articles")
+                        .contentType("application/json")
+                        .content(requestBody))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name").value("Article 1"))
+                .andExpect(jsonPath("$.type").value("DIGITAL_PRODUCT"))
+                .andExpect(jsonPath("$.articleNumber").value("99999"))
+                .andExpect(jsonPath("$.description").value("new description"))
+                .andReturn();
+
+        String responseBody = result.getResponse().getContentAsString();
+        ObjectMapper mapper = new ObjectMapper();
+        ArticleDTO responseDto = mapper.readValue(responseBody, ArticleDTO.class);
+
+        ArticleEntity article = articleRepository
+                .findById(responseDto.id())
+                .orElseThrow();
+
+        assertEquals("Article 1", article.getName());
+        assertEquals(ArticleType.DIGITAL_PRODUCT, article.getArticleType());
+        assertEquals("99999", article.getArticleNumber());
+        assertEquals("new description", article.getDescription());
     }
 }
